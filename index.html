@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Calculate the largest transparent-free crop after rotating an image.">
+  <title>StraightenCrop — Image Crop Calculator</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="navbar">
+    <a class="brand" href="#" aria-label="StraightenCrop home">
+      <span class="brand-mark">SC</span>
+      <span>STRAIGHTEN<span class="accent">CROP.</span></span>
+    </a>
+    <span class="nav-note">IMAGE UTILITIES <span class="dot"></span> FREE TOOL</span>
+  </nav>
+
+  <main>
+    <section class="page-heading">
+      <p class="eyebrow"><span class="status-dot"></span> PRECISION IMAGE TOOL / 001</p>
+      <h1>Find your <span>perfect crop.</span></h1>
+      <p class="intro">Straighten an image without guessing. Calculate the largest centered rectangle that stays completely inside your rotated photo with zero transparent edge corners.</p>
+    </section>
+
+    <section class="workspace" aria-label="Crop calculator">
+      <!-- Left Panel: Controls & Calculated Output -->
+      <div class="panel controls-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">01 / IMAGE DIMENSIONS</p>
+            <h2>Input settings<span class="accent">.</span></h2>
+          </div>
+          <span class="panel-index">SC — 001</span>
+        </div>
+
+        <div class="field-grid">
+          <label class="field">
+            <span>Width <small>PX</small></span>
+            <input id="width" type="number" min="1" step="1" value="0">
+          </label>
+          <label class="field">
+            <span>Height <small>PX</small></span>
+            <input id="height" type="number" min="1" step="1" value="0">
+          </label>
+        </div>
+
+        <div class="dimension-meta">
+          <span class="ratio-pill">ASPECT RATIO: <strong id="aspectRatioLabel">0:0</strong></span>
+          <button id="swapDimensions" class="swap-button" type="button" title="Swap width and height">Swap W ↔ H</button>
+        </div>
+
+        <!-- Aspect Ratio Mode Toggle Pills -->
+        <div class="mode-switch" role="group" aria-label="Crop aspect ratio mode">
+          <button type="button" class="mode-btn active" data-mode="locked">Lock Original Ratio</button>
+          <button type="button" class="mode-btn" data-mode="free">Max Area (Free Ratio)</button>
+        </div>
+
+        <!-- Rotation Angle Controls -->
+        <div class="field angle-field">
+          <div class="angle-label">
+            <label for="angle">Rotation angle</label>
+            <output id="angleOutput" for="angle">0.00°</output>
+          </div>
+          <input id="angle" type="range" min="-45" max="45" step="0.01" value="0">
+          <div class="range-ends">
+            <span>−45°</span>
+            <span>0°</span>
+            <span>+45°</span>
+          </div>
+
+          <!-- Single-Row 6-Column Equal Nudge Buttons -->
+          <div class="nudge-row" aria-label="Relative angle nudge buttons">
+            <button type="button" class="nudge-btn" data-delta="-0.25">−0.25°</button>
+            <button type="button" class="nudge-btn" data-delta="-0.5">−0.5°</button>
+            <button type="button" class="nudge-btn" data-delta="-1">−1°</button>
+            <button type="button" class="nudge-btn" data-delta="1">+1°</button>
+            <button type="button" class="nudge-btn" data-delta="0.5">+0.5°</button>
+            <button type="button" class="nudge-btn" data-delta="0.25">+0.25°</button>
+          </div>
+
+          <div class="angle-entry">
+            <input id="angleNumber" type="number" min="-44.99" max="44.99" step="0.01" value="0" aria-label="Rotation angle in degrees">
+            <span>DEGREES</span>
+            <button id="resetAngle" class="text-button" type="button">Reset angle ↺</button>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Calculated Output Section -->
+        <div class="panel-heading result-heading">
+          <div>
+            <p class="section-kicker">02 / CALCULATED OUTPUT</p>
+            <h2>Maximum crop<span class="accent">.</span></h2>
+          </div>
+          <span class="live-label"><span class="live-dot"></span> LIVE</span>
+        </div>
+
+        <div class="result-dimensions">
+          <div class="result-cell">
+            <span>Crop width</span>
+            <strong id="cropWidth">3,898</strong>
+            <small id="cropWidthSub">EXACT 2:3 PIXELS</small>
+          </div>
+          <div class="result-cell">
+            <span>Crop height</span>
+            <strong id="cropHeight">5,847</strong>
+            <small id="cropHeightSub">EXACT 2:3 PIXELS</small>
+          </div>
+        </div>
+
+        <!-- Compact Copy Action Row for Max Exact -->
+        <div class="max-copy-row" aria-label="Copy maximum exact dimensions">
+          <button type="button" class="copy-btn" data-copy-target="max-w">Copy W</button>
+          <button type="button" class="copy-btn" data-copy-target="max-h">Copy H</button>
+          <button type="button" class="copy-btn primary span-full-mobile" data-copy-target="max-both">Copy W × H ↗</button>
+        </div>
+
+        <!-- Safe Exact Bordered Card -->
+        <div class="safe-card" id="safeBufferCard">
+          <div class="safe-card-header">
+            <div class="safe-card-meta">
+              <span class="safe-card-title">SAFE EXACT (2–3PX BUFFER)</span>
+              <span class="safe-card-sub">Prevents 1px anti-aliased edge transparency</span>
+            </div>
+            <span class="safe-card-value" id="safeIntegerVal">3,896 × 5,844 px</span>
+          </div>
+          <div class="safe-copy-row" aria-label="Copy safe exact dimensions">
+            <button type="button" class="copy-btn safe-accent" data-copy-target="safe-w">Copy W</button>
+            <button type="button" class="copy-btn safe-accent" data-copy-target="safe-h">Copy H</button>
+            <button type="button" class="copy-btn safe-accent span-full-mobile" data-copy-target="safe-both">Copy Safe</button>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div>
+            <span>Width lost</span>
+            <strong id="widthLost">102 px</strong>
+          </div>
+          <div>
+            <span>Height lost</span>
+            <strong id="heightLost">153 px</strong>
+          </div>
+          <div>
+            <span>Area retained</span>
+            <strong id="retained">94.97%</strong>
+          </div>
+        </div>
+
+        <p id="validation" class="validation" role="status" aria-live="polite"></p>
+      </div>
+
+      <!-- Right Panel: Schematic Visualization -->
+      <div class="panel preview-panel">
+        <div class="panel-heading">
+          <div>
+            <p class="section-kicker">03 / CROP VISUALIZATION</p>
+            <h2>Preview<span class="accent">.</span></h2>
+          </div>
+          <span class="preview-tag">SCHEMATIC VIEW</span>
+        </div>
+
+        <div class="preview-stage" id="previewStage">
+          <div class="stage-grid"></div>
+          <div class="photo-shape" id="photoShape"></div>
+          <div class="crop-shape" id="cropShape"><span>MAX CROP</span></div>
+          <span class="axis-label axis-top">ROTATED IMAGE</span>
+          <span class="axis-label axis-bottom">EMPTY CANVAS OUTSIDE IMAGE</span>
+        </div>
+
+        <div class="legend">
+          <span><i class="legend-crop"></i> Usable crop area</span>
+          <span><i class="legend-image"></i> Rotated image</span>
+          <span><i class="legend-empty"></i> Empty canvas</span>
+        </div>
+
+        <p class="preview-note">Illustrative preview, not a pixel-level rendering. The crop dimensions are calculated from your exact input values.</p>
+
+        <div class="formula-note">
+          <span class="formula-symbol">ƒ</span>
+          <div>
+            <strong id="formulaTitle">Largest centered rectangle</strong>
+            <p id="formulaDesc">Divides W and H by k = cos(θ) + (max/min)·sin(θ) and snaps to the largest exact integer multiple of your aspect ratio inside the rotated boundary.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section">
+      <p class="section-kicker">HOW IT WORKS / NOTES</p>
+      <div class="how-grid">
+        <h2>Less guessing.<br><span>More precision.</span></h2>
+        <p>Enter the original image dimensions and the angle you used to rotate it. StraightenCrop calculates the largest axis-aligned rectangular crop that fits entirely inside the rotated image, centered on the original image—and snaps to exact integer multiples of your aspect ratio so your final export stays clean and evenly divisible.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>STRAIGHTENCROP. / IMAGE UTILITIES</span>
+    <span>DESIGNED WITH INTENTION <b>✳</b></span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
